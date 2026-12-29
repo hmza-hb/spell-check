@@ -117,6 +117,8 @@ class LanguageModel:
             freq=self.freq,
             bigrams=self.bigrams,
             alphabet=self.info["default_alphabet"],
+            word_count=len(self.words),
+            avg_word_len=sum(len(w) for w in self.words) / max(1, len(self.words)),
         )
         self.build_seconds = build_time
 
@@ -128,7 +130,9 @@ class LanguageModel:
         self.custom_dfa = build_dfa(sorted(self.custom_set))
         cfreq = {w: 1e9 for w in self.custom_words}  # user words strongly preferred
         self.custom_suggester = Suggester(
-            self.custom_dfa, freq=cfreq, alphabet=self.info["default_alphabet"]
+            self.custom_dfa, freq=cfreq, alphabet=self.info["default_alphabet"],
+            word_count=len(self.custom_words),
+            avg_word_len=(sum(len(w) for w in self.custom_words) / len(self.custom_words)) if self.custom_words else 0.0,
         )
 
     def is_correct(self, word: str) -> bool:
@@ -145,10 +149,11 @@ class LanguageModel:
         use_bigrams: bool = False,
         use_universal: bool = False,
         explain: bool = True,
+        include_correct: bool = False,
     ):
         norm = word.lower() if self.info["script"] == "latin" else word
         with self.lock:
-            if self.is_correct(norm):
+            if self.is_correct(norm) and not include_correct:
                 return []
             results = self.suggester.suggest(
                 norm,
@@ -159,9 +164,12 @@ class LanguageModel:
                 use_bigrams=use_bigrams,
                 use_universal=use_universal,
                 explain=explain,
+                include_correct=include_correct,
             )
             if self.custom_words:
-                extra = self.custom_suggester.suggest(norm, k=k, limit=limit, damerau=damerau, explain=explain)
+                extra = self.custom_suggester.suggest(
+                    norm, k=k, limit=limit, damerau=damerau, explain=explain, include_correct=include_correct
+                )
                 merged = {s.word: s for s in results}
                 for s in extra:
                     if s.word not in merged:

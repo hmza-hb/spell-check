@@ -8,9 +8,14 @@ from typing import Dict, List, Optional
 
 from .language import LanguageManager, LanguageModel
 
-# Matches Latin words (with internal apostrophes/hyphens), Urdu/Arabic words,
-# numbers, or single non-space symbols.
-TOKEN_RE = re.compile(r"[A-Za-z]+(?:['-][A-Za-z]+)*|[\u0600-\u06FF]+|\d+|\s+|[^\w\s]|\w+", re.UNICODE)
+# Matches Latin words (with internal apostrophes/hyphens), Urdu/Arabic letters
+# (including Urdu-specific letters and combining vowel marks, but EXCLUDING Urdu
+# punctuation such as `۔` U+06D4, `،` U+060C, `؟` U+061F, `؛` U+061B and digits),
+# ASCII/Arabic-Indic numbers, or single non-space symbols.
+TOKEN_RE = re.compile(
+    r"[A-Za-z]+(?:['-][A-Za-z]+)*|[\u0621-\u065F\u0671-\u06D3]+|[0-9\u0660-\u0669]+|\s+|[^\w\s]|\w+",
+    re.UNICODE,
+)
 
 
 def tokenize(text: str) -> List[Dict]:
@@ -20,12 +25,12 @@ def tokenize(text: str) -> List[Dict]:
         if tok.isspace():
             continue
         kind = "word"
-        if any("\u0600" <= ch <= "\u06ff" for ch in tok):
+        if tok.isdigit():
+            kind = "number"
+        elif any("\u0621" <= ch <= "\u06D3" for ch in tok):
             kind = "urdu"
         elif re.fullmatch(r"[A-Za-z]+(?:['-][A-Za-z]+)*", tok):
             kind = "latin"
-        elif tok.isdigit():
-            kind = "number"
         elif not tok.isalnum():
             kind = "punct"
         tokens.append({"text": tok, "start": m.start(), "end": m.end(), "kind": kind})

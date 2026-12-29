@@ -310,6 +310,18 @@ inshallah insha allah insha in sha allah astaghfirullah astaghfirullah ma sha al
 """
 
 # Extra hand-picked Roman-Urdu words to enrich vocabulary with verbs, adjectives and nouns.
+ROMAN_URDU_COMMON_ADD = """
+main aj ja aur mera meri mere aapka aapki aapke skool school jana raha rahe khat mujhe mdd zaroorat mukammal mukmal mukammal
+hua hue hui karna karta karte karti hona hai hain hun tha thi the kya kab kahan kaisay kaise kaun yeh ye woh wo yahan wahan
+kyun kyunke kyun ki kyunke kya kuch koi sab sabse bahut bohat zyada kam thora thori thore abhi ab jab tak phir bhi magar lekin
+agar to toh bhi hee hi ne ko se ke ki ka kya kiya kiye kijiye karo kare karunga karega karogi karenge chahiye chahiye
+paani ghar kam kaam madad kitab qalam dost dosti mohabbat zindagi khusi khushi gham khabar khabrein shahar shehar gharon
+bazaar school college university hospital doctor dawaai dawai ilaaj sehat acha achhi achhe achha theek thik ghalat sahi durust
+sach jhoot pyar pyaar shukriya meharbani maaf ghalti galti lafz alfaaz jumla jumle harf huroof likhna parhna padhna samajhna
+bhejna bheja bheji bheje milna mila mili mile milte dekhna sunna bolna khelna khana khana khaya khaya piya piya peena sona
+khubsoorat khoobsurat haseen naya nayi naye purana purani purane chhota chhoti chhote bara badi bare lamba lambi lambey
+"""
+
 ROMAN_URDU_EXTRA = """
 likh likhna likha likhe likhi laga lagana laga lage lagi lagao aik ek do teen chaar char paanch panch
 chhe chhay chhah saat sath aath ath nau nao das dus gyarah barah terah chodah pandrah solah
@@ -353,7 +365,7 @@ naa naa na kar bina bagair bagayr ba gair bighar bighra bighre bighra abhi abhi
 
 def build_roman_urdu():
     # Clean base tokens only.
-    raw_words = (ROMAN_URDU_BASE + " " + ROMAN_URDU_EXTRA).split()
+    raw_words = (ROMAN_URDU_BASE + " " + ROMAN_URDU_EXTRA + " " + ROMAN_URDU_COMMON_ADD).split()
     words = {w.strip().lower() for w in raw_words if w.strip().isalpha() and len(w.strip()) <= 16}
     # Filter obvious non-word fragments (containing patterns that aren't Roman-Urdu)
     import re as _re
@@ -504,9 +516,26 @@ URDU_WORDS_EXTRA = """
 
 
 
+URDU_COMMON_ADD = """
+سکول اسکول راستہ جانا جاتا جاتی جاتے گیا گئی گئے رہا رہی رہے ہونا ہونا ہونے ہوگا ہوگی ہوئے چاہیے
+اپنا اپنی اپنے آپ آپکا آپکی آپکے آپکو ہمارا ہماری ہمارے تمہارا تمہاری تمہارے انہوں تمہیں ہمیں مجھے تجھے
+خط خطوط رسالہ پیغام تحریر لکھنا نوشتہ نوشتہ قلم دان
+مدد امداد ضرورت ضروریات کیونکہ کام کاموں عمل کام کرنا
+ابھی اب ادھر کبھی کب کہاں کہیں کیسے کیسا کیسی کون
+یہ یہاں یہیں وہ وہاں وہیں جو جس جس کا جس کی جس کے جن کا جن کی جن کے
+اور لیکن مگر پھر اگر تو ہی بھی نہ نا نہیں
+پانی گھر کا گھر کے قابل قبول عمدہ زبردست خوبصورت حسین پسند پسندیدہ
+خوشبو سوچ سمجھ خیال بات باتیں بات چیت گفتگو ملاقات ملاقاتیں
+رشتہ رشتے ناطہ تعلق تعلقات دوستی محبت پیار عزت احترام ادب نماز روزہ دعا مسجد عبادت
+کھانا کھانے طعام غذا ناشتہ چائے چینی دودھ پتی تازہ
+عشق وطن ملک ملکوں قوم قومی تاریخ ثقافت زبان ادب شاعری شاعر غزل نظم شعر افسانہ افسانے ناول
+خبر خبریں اخبار جریدہ تحریری صفحہ صفحے کتابیں قلمی رہنا رہنے آنا
+"""
+
+
 def build_urdu():
     words = set()
-    for text in (URDU_BASE, URDU_NOUNS, URDU_WORDS_EXTRA):
+    for text in (URDU_BASE, URDU_NOUNS, URDU_WORDS_EXTRA, URDU_COMMON_ADD):
         for w in text.split():
             w = w.strip()
             if w and all('\u0600' <= ch <= '\u06FF' for ch in w):

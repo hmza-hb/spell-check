@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Levenshtein Automata — Spell Checker &amp; Error-Tolerant Autocomplete</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">λ</div>
+        <div>
+          <h1>Levenshtein Automata Spell Checker</h1>
+          <p>Minimal DFA (Daciuk) · NFA → DFA determinization · Damerau-Levenshtein · Universal automaton · Bigram context</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="health-pill" class="pill pill-muted">Connecting…</div>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="roman_urdu">Roman-Urdu</button>
+          <button class="lang-btn urdu-font" data-lang="urdu">اردو</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="editor">📝 Spell Check Editor</button>
+      <button class="tab" data-tab="lookup">🔍 Suggestions &amp; Autocomplete</button>
+      <button class="tab" data-tab="inspector">⚙️ Automaton Inspector</button>
+      <button class="tab" data-tab="benchmarks">📊 Benchmarks &amp; Evaluation</button>
+    </nav>
+  </header>
+
+  <div class="settings-bar">
+    <div class="settings-left">
+      <span class="setting-label">Max distance <strong>k</strong>:</span>
+      <label class="radio-chip"><input type="radio" name="k-val" value="1" /> k = 1</label>
+      <label class="radio-chip"><input type="radio" name="k-val" value="2" checked /> k = 2</label>
+      <span class="sep"></span>
+      <label class="check-chip" title="Treat adjacent transpositions (e.g. 'teh' → 'the') as one edit">
+        <input type="checkbox" id="opt-damerau" checked /> Damerau (transpositions)
+      </label>
+      <label class="check-chip" id="bigram-chip" title="Boost candidates using P(next | previous correct word) bigram statistics">
+        <input type="checkbox" id="opt-bigrams" /> Bigram context ranking
+      </label>
+      <span class="sep"></span>
+      <label class="check-chip" title="Re-check text automatically after you pause typing">
+        <input type="checkbox" id="opt-live" checked /> Live check while typing
+      </label>
+    </div>
+    <div class="dict-stats" id="dict-stats">Loading dictionary…</div>
+  </div>
+
+  <main class="main">
+    <!-- ================= TAB 1: EDITOR ================= -->
+    <section class="tab-panel active" id="panel-editor">
+      <div class="editor-toolbar card">
+        <div class="toolbar-group">
+          <button class="btn btn-primary" id="btn-check">Check spelling</button>
+          <button class="btn" id="btn-sample">Load sample text</button>
+          <button class="btn btn-ghost" id="btn-clear">Clear</button>
+        </div>
+        <div class="toolbar-hint" id="editor-status">Click any word (or red-underlined error) to see ranked suggestions.</div>
+      </div>
+
+      <div class="editor-layout">
+        <div class="card editor-card">
+          <div id="editor" class="editor-surface" contenteditable="true" spellcheck="false" autocapitalize="off" data-placeholder="Type or paste text here…"></div>
+          <div class="editor-footer">
+            <span id="editor-counts">0 words · 0 errors</span>
+            <span class="legend"><span class="legend-underline">wavy red</span> = spelling error · <span class="legend-selected">blue tint</span> = selected</span>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <div class="card" id="token-card">
+            <div class="card-head">
+              <h3>Selected word</h3>
+              <span id="token-badge" class="badge badge-muted">none</span>
+            </div>
+            <div id="token-body" class="muted-box">
+              Click a word in the editor to inspect its spelling and corrections.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Errors in text</h3>
+              <span id="error-count-badge" class="badge badge-danger">0</span>
+            </div>
+            <div id="error-list" class="error-list">
+              <div class="muted-box">No spelling errors found yet.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: LOOKUP & AUTOCOMPLETE ================= -->
+    <section class="tab-panel" id="panel-lookup">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <h2>Spelling Suggestions &amp; Ranking</h2>
+            <span class="tag">DFA ∩ Levenshtein automaton</span>
+          </div>
+          <form id="suggest-form" class="form-stack">
+            <div class="form-row">
+              <label class="grow">Word to correct
+                <input type="text" id="lookup-word" value="recieve" autocomplete="off" />
+              </label>
+              <label>Results
+                <select id="lookup-limit">
+                  <option value="5" selected>5</option>
+                  <option value="10">10</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-row wrap">
+              <label class="grow" title="Left context word used by the bigram model (e.g. 'a' before 'arge')">Previous word (context)
+                <input type="text" id="lookup-context" placeholder="e.g. large, a, for (English)" autocomplete="off" />
+              </label>
+              <label class="inline-check"><input type="checkbox" id="lookup-context-on" /> Use bigram context</label>
+              <label class="inline-check" title="Use Universal Levenshtein Automaton compiled from shared ULA (Levenshtein only, no Damerau)">
+                <input type="checkbox" id="lookup-universal" /> Universal automaton
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Get suggestions</button>
+              <span id="suggest-meta" class="meta-text"></span>
+            </div>
+          </form>
+          <div id="suggest-results" class="results-area"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Error-Tolerant Autocomplete</h2>
+            <span class="tag">Exact vs typo-tolerant prefix</span>
+          </div>
+          <form id="autocomplete-form" class="form-stack">
+            <div class="form-row">
+              <label class="grow">Typed prefix (may contain typos)
+                <input type="text" id="ac-prefix" value="compuer" autocomplete="off" />
+              </label>
+              <label>Limit
+                <select id="ac-limit">
+                  <option value="8" selected>8</option>
+                  <option value="12">12</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+            </div>
+            <div class="chip-row" id="ac-examples"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Complete prefix</button>
+              <span id="ac-meta" class="meta-text"></span>
+            </div>
+          </form>
+          <div class="ac-columns">
+            <div>
+              <h4 class="col-title">Exact prefix <span id="ac-exact-time" class="meta-text"></span></h4>
+              <ul id="ac-exact-list" class="ac-list"></ul>
+            </div>
+            <div>
+              <h4 class="col-title">Typo-tolerant <span id="ac-tol-time" class="meta-text"></span></h4>
+              <ul id="ac-tol-list" class="ac-list ac-list-accent"></ul>
+            </div>
+          </div>
+          <p class="footnote">Click any completion to load it into the Spelling Suggestions panel. Exact autocomplete uses binary search over all dictionary words. Typo-tolerant autocomplete runs a band-pruned lockstep BFS over the full typed prefix to find near-match anchor prefixes, harvests frequent completions by binary search, and reranks them by exact edit distance, QWERTY typing cost, and word frequency.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: AUTOMATON INSPECTOR ================= -->
+    <section class="tab-panel" id="panel-inspector">
+      <div class="card">
+        <div class="card-head">
+          <h2>Levenshtein NFA, Determinization &amp; Simulation</h2>
+          <span class="tag">States (i, e) · ε-deletions · subset construction</span>
+        </div>
+        <form id="nfa-form" class="form-row wrap">
+          <label>Target word
+            <input type="text" id="nfa-word" value="cat" autocomplete="off" />
+          </label>
+          <label>k (0–3)
+            <select id="nfa-k">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="0">0</option>
+              <option value="3">3</option>
+            </select>
+          </label>
+          <label class="grow">Test string (candidate)
+            <input type="text" id="nfa-text" value="cats" autocomplete="off" />
+          </label>
+          <div class="form-actions align-end">
+            <button type="submit" class="btn btn-primary">Build &amp; simulate</button>
+          </div>
+        </form>
+        <div id="nfa-summary" class="stat-cards"></div>
+
+        <div class="sim-controls">
+          <button class="btn btn-sm" id="sim-prev">◀ Step</button>
+          <input type="range" id="sim-slider" min="0" max="0" value="0" />
+          <button class="btn btn-sm" id="sim-next">Step ▶</button>
+          <button class="btn btn-sm btn-primary" id="sim-play">▶ Play</button>
+          <span id="sim-label" class="sim-label"></span>
+        </div>
+
+        <div class="nfa-wrap">
+          <div id="nfa-svg-container" class="nfa-svg-container"></div>
+          <div class="nfa-side">
+            <h4>Legend &amp; state set</h4>
+            <div class="legend-list">
+              <div><span class="edge-swatch eps"></span> ε transition (delete target char, cost 1)</div>
+              <div><span class="edge-swatch ins"></span> Insertion in input (stay in column, e+1)</div>
+              <div><span class="edge-swatch sub"></span> Substitution (next column, e+1)</div>
+              <div><span class="edge-swatch match"></span> Match single character</div>
+              <div><span class="node-swatch active"></span> Active NFA state in simulation</div>
+              <div><span class="node-swatch final"></span> Double circle = final (e ≤ k at i = n)</div>
+            </div>
+            <div id="sim-active-box" class="mono-box"></div>
+            <h4>Subset construction (DFA states)</h4>
+            <div id="dfa-subsets" class="subset-list"></div>
+          </div>
+        </div>
+
+        <div class="two-col lower-gap">
+          <div>
+            <h4>DFA Intersection &amp; DP cross-check</h4>
+            <div id="product-box" class="mono-box"></div>
+          </div>
+          <div>
+            <h4>Levenshtein DP table (text rows × target columns)</h4>
+            <div id="dp-table-wrap" class="table-scroll"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Dictionary DFA ∩ Levenshtein Automaton — Lockstep Trace</h2>
+          <span class="tag">Pruning vs brute-force scan</span>
+        </div>
+        <form id="trace-form" class="form-row wrap">
+          <label class="grow">Query word
+            <input type="text" id="trace-word" value="recieve" autocomplete="off" />
+          </label>
+          <label class="inline-check"><input type="checkbox" id="trace-universal" /> Universal automaton</label>
+          <label class="inline-check">Use global <strong>k</strong>, Damerau &amp; context settings</label>
+          <div class="form-actions align-end">
+            <button type="submit" class="btn btn-primary">Trace dictionary search</button>
+          </div>
+        </form>
+        <div id="trace-output"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: BENCHMARKS ================= -->
+    <section class="tab-panel" id="panel-benchmarks">
+      <div class="card bench-actions-card">
+        <div>
+          <h2 style="margin:0">Evaluation &amp; Benchmark Suite</h2>
+          <p class="meta-text" id="bench-generated">Loading benchmark results…</p>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn" id="btn-refresh-bench">Refresh</button>
+          <button class="btn btn-primary" id="btn-quick-bench" title="Runs brute-force DP on real misspellings over all 131,194 words using worker processes, plus memory & accuracy comparisons">Run live mini-benchmark</button>
+        </div>
+      </div>
+      <div id="quick-bench-box"></div>
+      <div id="bench-content"><div class="card muted-box">Loading benchmark dashboard…</div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Pure Python stdlib backend + vanilla HTML/CSS/JS frontend · Daciuk minimal DFA · Levenshtein (1966) &amp; Mitankov / Schulz–Mihov automata</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

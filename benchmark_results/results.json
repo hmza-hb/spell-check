@@ -1,0 +1,484 @@
+{
+  "generated_at": "2026-12-29 21:12:33",
+  "dictionary": {
+    "word_count": 131194,
+    "dfa_states": 52721,
+    "dfa_edges": 124940,
+    "bigram_count": 138076
+  },
+  "second_languages": {
+    "roman_urdu": {
+      "word_count": 6185,
+      "custom_word_count": 0,
+      "dfa_states": 1221,
+      "dfa_edges": 2692,
+      "bigram_count": 0
+    },
+    "urdu": {
+      "word_count": 9807,
+      "custom_word_count": 0,
+      "dfa_states": 683,
+      "dfa_edges": 1976,
+      "bigram_count": 0
+    }
+  },
+  "memory": {
+    "word_count": 131194,
+    "trie": {
+      "states": 305257,
+      "edges": 305256,
+      "python_memory_bytes": 72693480,
+      "python_memory_mb": 69.33,
+      "compact_estimate_bytes": 3968333,
+      "compact_estimate_kb": 3875.3,
+      "build_seconds": 0.47
+    },
+    "trie_to_dfa": {
+      "states": 52721,
+      "edges": 124940
+    },
+    "minimal_dfa_daciuk": {
+      "states": 52721,
+      "edges": 124940,
+      "python_memory_bytes": 20330060,
+      "python_memory_mb": 19.39,
+      "compact_estimate_bytes": 1263125,
+      "compact_estimate_kb": 1233.5,
+      "build_seconds": 0.795
+    },
+    "both_methods_produce_same_minimal_state_count": true,
+    "state_reduction_pct": 82.73,
+    "edge_reduction_pct": 59.07,
+    "python_memory_reduction_pct": 72.03,
+    "compact_size_reduction_pct": 68.17
+  },
+  "brute_force": {
+    "queries_measured": 1000,
+    "dictionary_words_per_query": 131194,
+    "method": "Full two-row DP Levenshtein distance from query to every dictionary word (length-difference bound |len(w)-len(q)|<=k is exact and skipped O(1)); computed once and thresholded for both k=1 and k=2.",
+    "total_cpu_seconds": 2806.28,
+    "wall_seconds_parallel": 480.06,
+    "processes": 7,
+    "cpu_ms_per_query_single_core_equivalent": 2806.277,
+    "wall_ms_per_query_parallel": 480.058,
+    "exact_candidate_set_verification": {
+      "k=1": {
+        "queries_checked": 1000,
+        "exact_match_count": 1000,
+        "pct": 100.0
+      },
+      "k=2": {
+        "queries_checked": 1000,
+        "exact_match_count": 1000,
+        "pct": 100.0
+      }
+    }
+  },
+  "timing": {
+    "k=1,damerau=0": {
+      "k": 1,
+      "damerau": false,
+      "automaton_retrieval_ms": {
+        "mean_ms": 1.1519,
+        "median_ms": 1.0946,
+        "p95_ms": 1.7828,
+        "min_ms": 0.4397,
+        "max_ms": 3.0982
+      },
+      "automaton_end_to_end_suggest_ms": {
+        "mean_ms": 1.2673,
+        "median_ms": 1.1913,
+        "p95_ms": 2.054,
+        "min_ms": 0.5218,
+        "max_ms": 2.9759
+      },
+      "speedup_vs_bruteforce_cpu_retrieval": 2436.2,
+      "speedup_vs_bruteforce_cpu_end_to_end": 2214.3
+    },
+    "k=1,damerau=1": {
+      "k": 1,
+      "damerau": true,
+      "automaton_retrieval_ms": {
+        "mean_ms": 1.2171,
+        "median_ms": 1.1279,
+        "p95_ms": 1.9956,
+        "min_ms": 0.5206,
+        "max_ms": 5.0047
+      },
+      "automaton_end_to_end_suggest_ms": {
+        "mean_ms": 1.3439,
+        "median_ms": 1.2308,
+        "p95_ms": 2.3139,
+        "min_ms": 0.5208,
+        "max_ms": 5.1706
+      },
+      "speedup_vs_bruteforce_cpu_retrieval": 2305.8,
+      "speedup_vs_bruteforce_cpu_end_to_end": 2088.2
+    },
+    "k=2,damerau=0": {
+      "k": 2,
+      "damerau": false,
+      "automaton_retrieval_ms": {
+        "mean_ms": 7.2644,
+        "median_ms": 6.4947,
+        "p95_ms": 12.3559,
+        "min_ms": 2.8798,
+        "max_ms": 23.8029
+      },
+      "automaton_end_to_end_suggest_ms": {
+        "mean_ms": 10.0693,
+        "median_ms": 8.1627,
+        "p95_ms": 21.3322,
+        "min_ms": 3.2377,
+        "max_ms": 47.0273
+      },
+      "speedup_vs_bruteforce_cpu_retrieval": 386.3,
+      "speedup_vs_bruteforce_cpu_end_to_end": 278.7
+    },
+    "k=2,damerau=1": {
+      "k": 2,
+      "damerau": true,
+      "automaton_retrieval_ms": {
+        "mean_ms": 16.7514,
+        "median_ms": 14.9907,
+        "p95_ms": 29.3666,
+        "min_ms": 5.3814,
+        "max_ms": 54.7715
+      },
+      "automaton_end_to_end_suggest_ms": {
+        "mean_ms": 19.4053,
+        "median_ms": 17.8966,
+        "p95_ms": 33.3359,
+        "min_ms": 5.5912,
+        "max_ms": 67.99
+      },
+      "speedup_vs_bruteforce_cpu_retrieval": 167.5,
+      "speedup_vs_bruteforce_cpu_end_to_end": 144.6
+    }
+  },
+  "accuracy": {
+    "k=1,damerau=0": {
+      "k": 1,
+      "damerau": false,
+      "top1_pct": 27.0,
+      "top5_pct": 33.3,
+      "candidate_recall_ceiling_pct": 35.1,
+      "conditional_top1_given_target_in_k_pct": 76.92,
+      "conditional_top5_given_target_in_k_pct": 94.87
+    },
+    "k=1,damerau=1": {
+      "k": 1,
+      "damerau": true,
+      "top1_pct": 30.1,
+      "top5_pct": 36.5,
+      "candidate_recall_ceiling_pct": 38.3,
+      "conditional_top1_given_target_in_k_pct": 78.59,
+      "conditional_top5_given_target_in_k_pct": 95.3
+    },
+    "k=2,damerau=0": {
+      "k": 2,
+      "damerau": false,
+      "top1_pct": 39.2,
+      "top5_pct": 52.4,
+      "candidate_recall_ceiling_pct": 61.1,
+      "conditional_top1_given_target_in_k_pct": 64.16,
+      "conditional_top5_given_target_in_k_pct": 85.76
+    },
+    "k=2,damerau=1": {
+      "k": 2,
+      "damerau": true,
+      "top1_pct": 40.6,
+      "top5_pct": 53.0,
+      "candidate_recall_ceiling_pct": 62.0,
+      "conditional_top1_given_target_in_k_pct": 65.48,
+      "conditional_top5_given_target_in_k_pct": 85.48
+    }
+  },
+  "unfiltered_accuracy": {
+    "k=1": {
+      "top1_pct": 24.5,
+      "top5_pct": 30.2
+    },
+    "k=2": {
+      "top1_pct": 34.4,
+      "top5_pct": 46.8
+    }
+  },
+  "false_positive_rate_clean_words_pct": 0.0,
+  "benchmark_edit_distance_histogram": {
+    "1": 352,
+    "2": 260,
+    "3": 165,
+    "4": 110,
+    "5": 60,
+    "6": 29,
+    "7": 24
+  },
+  "stretch_goals": {
+    "universal_automaton": {
+      "k=1": {
+        "universal_built_once_ms": 0.107,
+        "universal_configs": 4,
+        "abstract_universal_graph_states": 3,
+        "abstract_universal_graph_edges": 5,
+        "queries_reused_for": 200,
+        "identical_candidate_sets_to_standard_pct": 100.0,
+        "ula_compile_and_intersect_mean_ms": 1.891,
+        "per_word_nfa_determinize_mean_ms": 1.317,
+        "per_word_nfa_determinize_avg_states": 28.9,
+        "note": "ULA graph + epsilon closures are built once per k and reused for every word; compile(query) specializes configurations using q[L+o] without rebuilding closures."
+      },
+      "k=2": {
+        "universal_built_once_ms": 0.084,
+        "universal_configs": 9,
+        "abstract_universal_graph_states": 6,
+        "abstract_universal_graph_edges": 12,
+        "queries_reused_for": 200,
+        "identical_candidate_sets_to_standard_pct": 100.0,
+        "ula_compile_and_intersect_mean_ms": 12.013,
+        "per_word_nfa_determinize_mean_ms": 8.834,
+        "per_word_nfa_determinize_avg_states": 91.4,
+        "note": "ULA graph + epsilon closures are built once per k and reused for every word; compile(query) specializes configurations using q[L+o] without rebuilding closures."
+      }
+    },
+    "context_aware_ranking": {
+      "test_cases": 400,
+      "description": "Left context = real preceding word from Google Books bigrams; target word corrupted by one random deletion or adjacent transposition.",
+      "without_context": {
+        "top1_pct": 85.0,
+        "top5_pct": 100.0
+      },
+      "with_bigram_context": {
+        "top1_pct": 93.75,
+        "top5_pct": 100.0
+      },
+      "top1_improvement_points": 8.75,
+      "examples": [
+        {
+          "context": "in",
+          "misspelling": "wich",
+          "target": "which",
+          "without_context_top3": [
+            "with",
+            "which",
+            "wish"
+          ],
+          "with_context_top3": [
+            "which",
+            "with",
+            "such"
+          ]
+        },
+        {
+          "context": "a",
+          "misspelling": "frind",
+          "target": "friend",
+          "without_context_top3": [
+            "find",
+            "friend",
+            "grind"
+          ],
+          "with_context_top3": [
+            "friend",
+            "find",
+            "grind"
+          ]
+        },
+        {
+          "context": "in",
+          "misspelling": "oder",
+          "target": "order",
+          "without_context_top3": [
+            "over",
+            "order",
+            "older"
+          ],
+          "with_context_top3": [
+            "order",
+            "over",
+            "other"
+          ]
+        },
+        {
+          "context": "all",
+          "misspelling": "knds",
+          "target": "kinds",
+          "without_context_top3": [
+            "kids",
+            "kinds",
+            "ends"
+          ],
+          "with_context_top3": [
+            "kinds",
+            "and",
+            "know"
+          ]
+        },
+        {
+          "context": "a",
+          "misspelling": "coule",
+          "target": "couple",
+          "without_context_top3": [
+            "could",
+            "couple",
+            "coupe"
+          ],
+          "with_context_top3": [
+            "couple",
+            "could",
+            "double"
+          ]
+        },
+        {
+          "context": "is",
+          "misspelling": "stll",
+          "target": "still",
+          "without_context_top3": [
+            "sell",
+            "still",
+            "stl"
+          ],
+          "with_context_top3": [
+            "still",
+            "all",
+            "well"
+          ]
+        },
+        {
+          "context": "a",
+          "misspelling": "vlid",
+          "target": "valid",
+          "without_context_top3": [
+            "void",
+            "valid",
+            "vid"
+          ],
+          "with_context_top3": [
+            "valid",
+            "void",
+            "vid"
+          ]
+        },
+        {
+          "context": "are",
+          "misspelling": "looing",
+          "target": "looking",
+          "without_context_top3": [
+            "tooing",
+            "looking",
+            "loting"
+          ],
+          "with_context_top3": [
+            "looking",
+            "tooing",
+            "going"
+          ]
+        },
+        {
+          "context": "of",
+          "misspelling": "coure",
+          "target": "course",
+          "without_context_top3": [
+            "court",
+            "course",
+            "core"
+          ],
+          "with_context_top3": [
+            "course",
+            "court",
+            "core"
+          ]
+        },
+        {
+          "context": "a",
+          "misspelling": "whoe",
+          "target": "whole",
+          "without_context_top3": [
+            "who",
+            "whoed",
+            "shoe"
+          ],
+          "with_context_top3": [
+            "whole",
+            "while",
+            "show"
+          ]
+        }
+      ]
+    },
+    "autocomplete": {
+      "test_words": 400,
+      "protocol": "Protocol P2: 400 words (length 6–12) sampled with seed 123 from top 20,000 count_1w.txt unigrams present in the dictionary; clean prefix keeps all but at most the last 2 characters (len = min(len(w), max(5, len(w)-2))); exactly 1 uniformly random edit (substitution, deletion, insertion, or adjacent transposition) applied to that prefix; tolerance budget k = 1 if len(typed) < 5 else 2.",
+      "exact_prefix_3char_top5_pct": 95.0,
+      "exact_prefix_3char_top8_pct": 97.75,
+      "clean_protocol_prefix_top5_pct": 93.75,
+      "clean_protocol_prefix_top8_pct": 97.25,
+      "typo_in_prefix_plain_autocomplete_top8_pct": 6.0,
+      "typo_in_prefix_tolerant_autocomplete_top5_pct": 80.0,
+      "typo_in_prefix_tolerant_autocomplete_top8_pct": 83.25,
+      "plain_autocomplete_mean_ms": 0.0068,
+      "tolerant_autocomplete_mean_ms": 17.3941,
+      "examples": [
+        {
+          "typed": "compuer",
+          "completions": [
+            "computer",
+            "computers",
+            "computered",
+            "computering",
+            "compter"
+          ]
+        },
+        {
+          "typed": "kowledge",
+          "completions": [
+            "knowledge",
+            "knowledged",
+            "knowledgeable",
+            "knowledgestorm",
+            "knowledges"
+          ]
+        },
+        {
+          "typed": "enviroment",
+          "completions": [
+            "environment",
+            "environmental",
+            "environments",
+            "environmented",
+            "environmenting"
+          ]
+        },
+        {
+          "typed": "programing",
+          "completions": [
+            "programing",
+            "programming",
+            "programista",
+            "pogroming"
+          ]
+        },
+        {
+          "typed": "architecure",
+          "completions": [
+            "architecture",
+            "architectured",
+            "architectures",
+            "architectsed",
+            "architectses"
+          ]
+        },
+        {
+          "typed": "recieve",
+          "completions": [
+            "receive",
+            "received",
+            "receiver",
+            "receives",
+            "receiveds"
+          ]
+        }
+      ]
+    }
+  }
+}

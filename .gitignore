@@ -3,3 +3,6 @@ __pycache__/
 *.pyo
 .pytest_cache/
 .DS_Store
+data/custom_words.json
+data/custom_words.tmp
+benchmark_results/bf_cache.json
